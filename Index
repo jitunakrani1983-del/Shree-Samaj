@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>શ્રી સમાજ</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --ink: #1f2421;
+      --muted: #636b66;
+      --accent: #9b2c2c;
+      --accent-soft: #fdecec;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --border: #e5dfd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Gujarati", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(135deg, #7f1d1d, #9b2c2c);
+      color: #fff;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .controls {
+      padding: 12px 16px;
+      display: grid;
+      gap: 10px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .container { padding: 14px 16px; display: grid; gap: 14px; }
+    .family-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .family-header {
+      background: #faf7f2;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .member {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1ece4;
+      display: grid;
+      gap: 8px;
+    }
+    .member:last-child { border-bottom: none; }
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .mukh-badge {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-call { background: #eef2ff; color: #1d4ed8; }
+    .btn-wa { background: var(--green-soft); color: var(--green); }
+    .btn-edit { background: #f3f4f6; color: #111827; }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(155,44,44,0.35);
+      cursor: pointer;
+    }
+    dialog {
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      width: min(94vw, 440px);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    dialog form { padding: 18px; display: grid; gap: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>શ્રી સમાજ</h1>
+    <p>પરિવાર ડિરેક્ટરી • મોબાઈલ નંબર અને બ્લડ ગ્રુપ</p>
+  </header>
+
+  <section class="controls">
+    <input id="searchInput" type="search" placeholder="નામ, અટક, ગામ અથવા નંબર શોધો..." />
+    <div class="row">
+      <select id="bloodFilter">
+        <option value="">બધા બ્લડ ગ્રુપ</option>
+        <option value="A+">A+</option><option value="A-">A-</option>
+        <option value="B+">B+</option><option value="B-">B-</option>
+        <option value="O+">O+</option><option value="O-">O-</option>
+        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+      </select>
+      <select id="surnameFilter">
+        <option value="">બધી અટક (મુખ)</option>
+      </select>
+    </div>
+  </section>
+
+  <main id="list" class="container"></main>
+
+  <button class="fab" id="addBtn">+ નવો સભ્ય</button>
+
+  <dialog id="memberDialog">
+    <form method="dialog" id="memberForm">
+      <h3 id="dialogTitle" style="margin:0;">નવો સભ્ય ઉમેરો</h3>
+      <input type="hidden" id="editId" />
+      <input id="surname" required placeholder="અટક / મુખ (દા.ત. પટેલ)" />
+      <input id="name" required placeholder="સભ્યનું પૂરું નામ" />
+      <input id="village" placeholder="ગામ / વિસ્તાર (દા.ત. બીદડા)" />
+      <div class="row">
+        <input id="phone" required type="tel" placeholder="મોબાઈલ નંબર (10 અંક)" />
+        <select id="blood" required>
+          <option value="">બ્લડ ગ્રુપ</option>
+          <option value="A+">A+</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B-">B-</option>
+          <option value="O+">O+</option><option value="O-">O-</option>
+          <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.92rem;">
+        <input type="checkbox" id="isMukh" style="width:auto;" />
+        આ સભ્ય પરિવારના મોભી (મુખ) છે
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-edit" id="cancelBtn">રદ કરો</button>
+        <button type="submit" class="btn btn-wa">સાચવો</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "shree_samaj_members_v1";
+    const defaultMembers = [
+      { id: "1", surname: "પટેલ", name: "રમેશભાઈ પટેલ", village: "બીદડા", phone: "9825000001", blood: "O+", isMukh: true },
+      { id: "2", surname: "પટેલ", name: "કિરણભાઈ પટેલ", village: "બીદડા", phone: "9825000002", blood: "B+", isMukh: false },
+      { id: "3", surname: "શાહ", name: "મહેશભાઈ શાહ", village: "ગઢશીશા", phone: "9825000003", blood: "A+", isMukh: true }
+    ];
+
+    let members = loadMembers();
+
+    function loadMembers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...defaultMembers];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...defaultMembers];
+      } catch {
+        return [...defaultMembers];
+      }
+    }
+
+    function saveMembers() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+    }
+
+    function cleanPhone(phone) {
+      const digits = (phone || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function renderSurnameOptions() {
+      const select = document.getElementById("surnameFilter");
+      const current = select.value;
+      const surnames = [...new Set(members.map(m => m.surname.trim()).filter(Boolean))].sort();
+      select.innerHTML = `<option value="">બધી અટક (મુખ)</option>` +
+        surnames.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (surnames.includes(current)) select.value = current;
+    }
+
+    function render() {
+      renderSurnameOptions();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const blood = document.getElementById("bloodFilter").value;
+      const surname = document.getElementById("surnameFilter").value;
+
+      const filtered = members.filter(m => {
+        const matchBlood = !blood || m.blood === blood;
+        const matchSurname = !surname || m.surname === surname;
+        const hay = `${m.surname} ${m.name} ${m.village} ${m.phone} ${m.blood}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchBlood && matchSurname && matchQ;
+      });
+
+      const grouped = {};
+      for (const m of filtered) {
+        const key = m.surname || "અન્ય";
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(m);
+      }
+
+      const list = document.getElementById("list");
+      const keys = Object.keys(grouped).sort();
+
+      if (!keys.length) {
+        list.innerHTML = `<p class="muted" style="text-align:center;">કોઈ સભ્ય મળ્યો નથી.</p>`;
+        return;
+      }
+
+      list.innerHTML = keys.map(key => {
+        const items = grouped[key].sort((a, b) => (b.isMukh ? 1 : 0) - (a.isMukh ? 1 : 0));
+        return `
+          <section class="family-card">
+            <div class="family-header">
+              <span>${key} પરિવાર</span>
+              <span class="muted">${items.length} સભ્ય</span>
+            </div>
+            ${items.map(m => {
+              const waPhone = cleanPhone(m.phone);
+              const msg = encodeURIComponent(`હરિ ૐ ${m.name}, શ્રી સમાજ એપ દ્વારા સંપર્ક કરી રહ્યો છું.`);
+              return `
+                <div class="member">
+                  <div class="member-top">
+                    <div>
+                      <strong>${m.name}</strong>
+                      ${m.isMukh ? `<span class="mukh-badge">મુખ</span>` : ""}
+                      <div class="muted">${m.village || ""} • ${m.phone}</div>
+                    </div>
+                    <span class="badge">${m.blood}</span>
+                  </div>
+                  <div class="actions">
+                    <a class="btn btn-call" href="tel:${m.phone}">📞 કોલ</a>
+                    <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${waPhone}?text=${msg}">💬 WhatsApp</a>
+                    <button class="btn btn-edit" onclick="editMember('${m.id}')">✏️ સુધારો</button>
+                    <button class="btn btn-del" onclick="deleteMember('${m.id}')">🗑️ ડિલીટ</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </section>
+        `;
+      }).join("");
+    }
+
+    const dialog = document.getElementById("memberDialog");
+    const form = document.getElementById("memberForm");
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      form.reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("dialogTitle").textContent = "નવો સભ્ય ઉમેરો";
+      dialog.showModal();
+    });
+
+    document.getElementById("cancelBtn").addEventListener("click", () => dialog.close());
+
+    window.editMember = function(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("editId").value = m.id;
+      document.getElementById("surname").value = m.surname;
+      document.getElementById("name").value = m.name;
+      document.getElementById("village").value = m.village || "";
+      document.getElementById("phone").value = m.phone;
+      document.getElementById("blood").value = m.blood;
+      document.getElementById("isMukh").checked = !!m.isMukh;
+      document.getElementById("dialogTitle").textContent = "સભ્યની વિગત સુધારો";
+      dialog.showModal();
+    };
+
+    window.deleteMember = function(id) {
+      if (!confirm("શું તમે આ સભ્યને કાઢી નાખવા માંગો છો?")) return;
+      members = members.filter(x => x.id !== id);
+      saveMembers();
+      render();
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editId").value || String(Date.now());
+      const entry = {
+        id,
+        surname: document.getElementById("surname").value.trim(),
+        name: document.getElementById("name").value.trim(),
+        village: document.getElementById("village").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        blood: document.getElementById("blood").value,
+        isMukh: document.getElementById("isMukh").checked
+      };
+      const idx = members.findIndex(x => x.id === id);
+      if (idx >= 0) members[idx] = entry;
+      else members.push(entry);
+      saveMembers();
+      render();
+      dialog.close();
+    });
+
+    ["searchInput", "bloodFilter", "surnameFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    render();
+  </script>
+</body>
+</html>
